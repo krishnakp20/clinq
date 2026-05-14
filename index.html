@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ClinIQ — Clinical History Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#0A0F0D;
+  --forest:#122A1E;
+  --green:#1C4A32;
+  --green-mid:#275E40;
+  --sage:#4A7C5F;
+  --beige:#F7F2E9;
+  --beige-warm:#EFE7D4;
+  --beige-deep:#E0D4BC;
+  --gold:#C49A2A;
+  --gold-light:#DDB84A;
+  --gold-pale:#F5E8C0;
+  --cream:#FDFAF3;
+  --white:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;font-weight:300;background:var(--beige);color:var(--ink);overflow-x:hidden}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 5vw;
+  transition:all 0.3s;
+}
+nav.scrolled{background:rgba(247,242,233,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--beige-deep);box-shadow:0 4px 24px rgba(18,42,30,0.06)}
+.logo{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--cream);letter-spacing:0.01em}
+.logo span{color:var(--gold-light)}
+nav.scrolled .logo{color:var(--forest)}
+nav.scrolled .logo span{color:var(--gold)}
+.nav-links{display:flex;gap:2.5rem;align-items:center}
+.nav-links a{font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;color:rgba(253,250,243,0.75);transition:color 0.2s}
+nav.scrolled .nav-links a{color:var(--green)}
+.nav-links a:hover{color:var(--gold-light)}
+nav.scrolled .nav-links a:hover{color:var(--gold)}
+.nav-demo{
+  background:var(--gold);color:var(--forest);
+  padding:0.55rem 1.5rem;border-radius:2px;
+  font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;
+  transition:all 0.2s;border:none;cursor:pointer;font-family:'Outfit',sans-serif;
+}
+.nav-demo:hover{background:var(--gold-light);transform:translateY(-1px)}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;position:relative;overflow:hidden;
+  display:flex;align-items:center;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--forest) 0%,var(--green) 50%,#0D2018 100%);
+}
+.hero-img{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=1600&q=80&fit=crop') center/cover no-repeat;
+  opacity:0.18;mix-blend-mode:luminosity;
+}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(18,42,30,0.97) 45%,rgba(18,42,30,0.6) 70%,rgba(18,42,30,0.2) 100%);
+}
+.hero-content{
+  position:relative;z-index:2;
+  padding:10rem 5vw 6rem;
+  max-width:680px;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:0.75rem;
+  font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--gold-light);margin-bottom:2rem;
+}
+.hero-eyebrow::before{content:'';width:32px;height:1px;background:var(--gold)}
+.hero-h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,5.5vw,5.5rem);
+  font-weight:700;line-height:1.05;
+  color:var(--cream);margin-bottom:1.75rem;
+  letter-spacing:-0.01em;
+}
+.hero-h1 em{font-style:italic;color:var(--gold-light)}
+.hero-p{
+  font-size:1.05rem;line-height:1.75;
+  color:rgba(253,250,243,0.68);
+  max-width:520px;margin-bottom:2.75rem;
+}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.btn-gold{
+  background:var(--gold);color:var(--forest);
+  padding:0.95rem 2.25rem;border:none;border-radius:2px;
+  font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;
+  cursor:pointer;transition:all 0.25s;font-family:'Outfit',sans-serif;
+}
+.btn-gold:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 8px 24px rgba(196,154,42,0.35)}
+.btn-ghost{
+  background:transparent;color:var(--cream);
+  padding:0.95rem 2.25rem;border:1px solid rgba(253,250,243,0.3);border-radius:2px;
+  font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.25s;font-family:'Outfit',sans-serif;
+}
+.btn-ghost:hover{border-color:var(--gold-light);color:var(--gold-light)}
+.hero-proof{
+  margin-top:4rem;padding-top:2rem;
+  border-top:1px solid rgba(253,250,243,0.12);
+  display:flex;gap:3rem;
+}
+.proof-item{}
+.proof-num{
+  font-family:'Playfair Display',serif;
+  font-size:2.5rem;font-weight:700;
+  color:var(--gold-light);line-height:1;
+}
+.proof-label{font-size:0.72rem;color:rgba(253,250,243,0.5);letter-spacing:0.06em;margin-top:0.25rem}
+
+/* Hero right floating card */
+.hero-card-wrap{
+  position:absolute;right:5vw;top:50%;transform:translateY(-50%);
+  z-index:3;width:340px;
+  display:flex;flex-direction:column;gap:1rem;
+}
+.hcard{
+  background:rgba(253,250,243,0.06);
+  border:1px solid rgba(196,154,42,0.25);
+  border-radius:6px;padding:1.25rem 1.5rem;
+  backdrop-filter:blur(12px);
+  animation:riseUp 0.7s ease both;
+}
+.hcard:nth-child(2){animation-delay:0.2s}
+.hcard:nth-child(3){animation-delay:0.4s}
+@keyframes riseUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hcard-badge{
+  font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--gold-light);margin-bottom:0.6rem;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.hcard-badge::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--gold);display:block}
+.hcard h4{font-size:0.9rem;font-weight:500;color:var(--cream);margin-bottom:0.4rem}
+.hcard p{font-size:0.75rem;color:rgba(253,250,243,0.58);line-height:1.6}
+.hcard-cite{
+  display:inline-block;margin-top:0.65rem;
+  font-size:0.62rem;color:var(--gold-light);
+  border:1px solid rgba(196,154,42,0.3);
+  padding:2px 10px;border-radius:20px;
+}
+
+/* ── MARQUEE ── */
+.marquee-strip{
+  background:var(--gold);padding:0.8rem 0;overflow:hidden;
+}
+.marquee-inner{display:flex;gap:0;animation:scroll 20s linear infinite;width:max-content}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee-word{
+  font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--forest);font-weight:500;white-space:nowrap;padding:0 2rem;
+  display:flex;align-items:center;gap:2rem;
+}
+.marquee-word::after{content:'✦';font-size:0.5rem;opacity:0.6}
+
+/* ── PROBLEM — LIGHT ── */
+.problem{
+  padding:9rem 5vw;
+  background:var(--cream);
+  position:relative;overflow:hidden;
+}
+.problem-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;
+  max-width:1200px;margin:0 auto;
+}
+.section-tag{
+  font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gold);display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem;
+}
+.section-tag::before{content:'';width:24px;height:1px;background:var(--gold)}
+.section-h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.2rem,3.5vw,3.2rem);font-weight:700;
+  color:var(--forest);line-height:1.12;margin-bottom:1.5rem;
+}
+.section-h2 em{font-style:italic;color:var(--sage)}
+.section-p{font-size:0.95rem;line-height:1.8;color:#4A4A3A;max-width:480px}
+.problem-img-wrap{position:relative}
+.problem-img{
+  width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;
+  filter:saturate(0.7);
+}
+.problem-img-caption{
+  position:absolute;bottom:-1.5rem;left:-1.5rem;
+  background:var(--forest);color:var(--cream);
+  padding:1.25rem 1.5rem;border-radius:4px;
+  max-width:280px;
+  border-left:3px solid var(--gold);
+}
+.problem-img-caption p{
+  font-family:'Playfair Display',serif;
+  font-size:1rem;font-style:italic;line-height:1.55;color:var(--cream);
+}
+.problem-img-caption small{font-size:0.65rem;color:rgba(253,250,243,0.5);display:block;margin-top:0.5rem;letter-spacing:0.05em}
+.problem-quotes-grid{
+  display:flex;flex-direction:column;gap:1rem;margin-top:2.5rem;
+}
+.pq{
+  padding:1.1rem 1.25rem;
+  border-left:2px solid var(--beige-deep);
+  background:var(--beige);
+  border-radius:0 4px 4px 0;
+  transition:border-color 0.2s;
+}
+.pq:hover{border-color:var(--gold)}
+.pq p{font-family:'Playfair Display',serif;font-style:italic;font-size:0.95rem;color:var(--forest);line-height:1.55}
+.pq span{font-size:0.68rem;color:#8A8A7A;display:block;margin-top:0.4rem;letter-spacing:0.04em}
+
+/* ── HOW IT WORKS — DARK ── */
+.how{
+  padding:9rem 5vw;
+  background:var(--forest);
+  position:relative;overflow:hidden;
+}
+.how::before{
+  content:'';position:absolute;
+  top:-200px;right:-200px;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(196,154,42,0.08) 0%,transparent 70%);
+}
+.how-inner{max-width:1200px;margin:0 auto}
+.how-header{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:4rem;align-items:end;margin-bottom:5rem;
+}
+.how .section-tag{color:var(--gold-light)}
+.how .section-tag::before{background:var(--gold-light)}
+.how .section-h2{color:var(--cream)}
+.how-intro{font-size:0.95rem;line-height:1.8;color:rgba(253,250,243,0.6)}
+.steps-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:1.5px;background:rgba(253,250,243,0.06);border-radius:6px;overflow:hidden;
+}
+.step-item{
+  padding:2.5rem;background:var(--forest);
+  transition:background 0.25s;cursor:default;
+}
+.step-item:hover{background:var(--green)}
+.step-num-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.step-num{
+  width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(196,154,42,0.35);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:1.1rem;
+  color:var(--gold-light);flex-shrink:0;
+}
+.step-icon-line{flex:1;height:1px;background:rgba(196,154,42,0.15)}
+.step-item h3{
+  font-family:'Playfair Display',serif;font-size:1.2rem;
+  color:var(--cream);margin-bottom:0.6rem;
+}
+.step-item p{font-size:0.83rem;line-height:1.7;color:rgba(253,250,243,0.55)}
+.step-item .step-tag{
+  display:inline-block;margin-top:1rem;
+  font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(196,154,42,0.25);
+  padding:3px 10px;border-radius:20px;
+}
+
+/* ── DOCTOR SECTION — LIGHT ── */
+.doctor-section{
+  padding:9rem 5vw;background:var(--beige-warm);
+  position:relative;overflow:hidden;
+}
+.doctor-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.doctor-img-stack{position:relative;height:580px}
+.doc-img-main{
+  position:absolute;right:0;top:0;
+  width:75%;height:90%;object-fit:cover;border-radius:4px;
+}
+.doc-img-secondary{
+  position:absolute;left:0;bottom:0;
+  width:55%;height:55%;object-fit:cover;border-radius:4px;
+  border:6px solid var(--beige-warm);
+  box-shadow:0 16px 48px rgba(18,42,30,0.15);
+}
+.doc-img-badge{
+  position:absolute;right:0;bottom:3rem;
+  transform:translateX(10%);
+  background:var(--gold);padding:1rem 1.5rem;border-radius:4px;
+  text-align:center;
+  box-shadow:0 8px 24px rgba(196,154,42,0.3);
+}
+.doc-img-badge .b-num{
+  font-family:'Playfair Display',serif;font-size:2rem;
+  font-weight:700;color:var(--forest);line-height:1;
+}
+.doc-img-badge .b-label{font-size:0.65rem;color:rgba(18,42,30,0.7);letter-spacing:0.06em;margin-top:0.2rem}
+.doctor-content{}
+.diff-items{margin-top:2.5rem;display:flex;flex-direction:column;gap:0}
+.diff-row{
+  padding:1.5rem 0;border-bottom:1px solid var(--beige-deep);
+  display:grid;grid-template-columns:40px 1fr;gap:1rem;align-items:start;
+}
+.diff-dot{
+  width:40px;height:40px;border-radius:2px;
+  background:var(--forest);display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background 0.2s;
+}
+.diff-row:hover .diff-dot{background:var(--gold)}
+.diff-dot svg{width:18px;height:18px;stroke:var(--gold-light);fill:none;stroke-width:1.5}
+.diff-row:hover .diff-dot svg{stroke:var(--forest)}
+.diff-row h4{font-size:1rem;font-weight:500;color:var(--forest);margin-bottom:0.3rem}
+.diff-row p{font-size:0.82rem;color:#5A5A4A;line-height:1.65}
+
+/* ── STATS — DARK GREEN ── */
+.stats-band{
+  background:var(--green);padding:5rem 5vw;
+  position:relative;overflow:hidden;
+}
+.stats-band::after{
+  content:'';position:absolute;bottom:-100px;left:-100px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(196,154,42,0.1) 0%,transparent 65%);
+}
+.stats-inner{
+  max-width:1100px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;
+}
+.stat-item{
+  padding:2.5rem 2rem;border-right:1px solid rgba(253,250,243,0.08);
+  position:relative;z-index:1;
+  text-align:center;
+}
+.stat-item:last-child{border-right:none}
+.stat-big{
+  font-family:'Playfair Display',serif;
+  font-size:3.5rem;font-weight:700;
+  color:var(--gold-light);line-height:1;margin-bottom:0.5rem;
+}
+.stat-desc{font-size:0.8rem;color:rgba(253,250,243,0.5);letter-spacing:0.04em;line-height:1.5}
+.stat-sub{font-size:0.68rem;color:rgba(253,250,243,0.3);margin-top:0.25rem}
+
+/* ── USE CASES — LIGHT ── */
+.usecases{padding:9rem 5vw;background:var(--cream)}
+.usecases-inner{max-width:1200px;margin:0 auto}
+.usecases-header{
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;
+  align-items:end;margin-bottom:4rem;
+}
+.use-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.use-card{
+  border:1px solid var(--beige-deep);border-radius:4px;
+  overflow:hidden;transition:all 0.25s;background:var(--white);
+  cursor:default;
+}
+.use-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(18,42,30,0.1);border-color:var(--beige-deep)}
+.use-card-img{
+  width:100%;height:180px;object-fit:cover;
+  filter:saturate(0.5);transition:filter 0.3s;
+}
+.use-card:hover .use-card-img{filter:saturate(0.8)}
+.use-card-body{padding:1.5rem}
+.use-card-tag{
+  font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:0.6rem;
+}
+.use-card h3{
+  font-family:'Playfair Display',serif;font-size:1.1rem;
+  color:var(--forest);margin-bottom:0.5rem;
+}
+.use-card p{font-size:0.8rem;color:#5A5A4A;line-height:1.65}
+
+/* ── VALIDATION — DARK ── */
+.validation{
+  padding:8rem 5vw;
+  background:var(--ink);
+  position:relative;overflow:hidden;
+}
+.validation::before{
+  content:'RGCIRC';
+  position:absolute;right:-2rem;top:50%;transform:translateY(-50%);
+  font-family:'Playfair Display',serif;font-size:16rem;font-weight:700;
+  color:rgba(253,250,243,0.02);line-height:1;pointer-events:none;white-space:nowrap;
+}
+.validation-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:6rem;align-items:center}
+.validation .section-tag{color:var(--gold-light)}
+.validation .section-tag::before{background:var(--gold-light)}
+.validation .section-h2{color:var(--cream)}
+.validation-p{font-size:0.95rem;line-height:1.8;color:rgba(253,250,243,0.55);margin-top:1.25rem}
+.rgcirc-card{
+  background:rgba(253,250,243,0.04);border:1px solid rgba(196,154,42,0.2);
+  border-radius:6px;padding:2.5rem;position:relative;overflow:hidden;
+}
+.rgcirc-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(to right,var(--gold),var(--gold-light));
+}
+.rgcirc-logo-text{
+  font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;
+  color:var(--cream);margin-bottom:0.25rem;
+}
+.rgcirc-sub{font-size:0.72rem;color:rgba(253,250,243,0.4);letter-spacing:0.08em;margin-bottom:2rem}
+.rgcirc-quote{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:1.05rem;color:rgba(253,250,243,0.8);line-height:1.65;
+  border-left:2px solid var(--gold);padding-left:1.25rem;margin-bottom:1.5rem;
+}
+.rgcirc-badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(196,154,42,0.12);border:1px solid rgba(196,154,42,0.25);
+  padding:0.5rem 1rem;border-radius:2px;
+  font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-light);
+}
+.rgcirc-badge::before{content:'✓';color:var(--gold)}
+
+/* ── CTA — SPLIT ── */
+.cta-section{
+  display:grid;grid-template-columns:1fr 1fr;min-height:60vh;
+}
+.cta-left{
+  background:var(--forest);padding:7rem 5vw;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.cta-left::before{
+  content:'';position:absolute;top:-150px;left:-150px;
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(196,154,42,0.1) 0%,transparent 65%);
+}
+.cta-left-inner{position:relative;z-index:1}
+.cta-left .section-tag{color:var(--gold-light)}
+.cta-left .section-tag::before{background:var(--gold-light)}
+.cta-h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,3.5vw,3rem);font-weight:700;
+  color:var(--cream);line-height:1.15;margin-bottom:1.25rem;
+}
+.cta-h2 em{font-style:italic;color:var(--gold-light)}
+.cta-p{font-size:0.92rem;color:rgba(253,250,243,0.6);line-height:1.75;margin-bottom:2.5rem}
+.cta-right{
+  position:relative;overflow:hidden;
+}
+.cta-right-img{
+  width:100%;height:100%;object-fit:cover;
+  filter:saturate(0.5) brightness(0.6);
+}
+.cta-right-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 40%,rgba(18,42,30,0.7) 100%);
+}
+.cta-right-content{
+  position:absolute;bottom:3rem;left:3rem;right:3rem;
+}
+.contact-items{display:flex;flex-direction:column;gap:0.75rem}
+.contact-item{
+  display:flex;align-items:center;gap:0.75rem;
+  font-size:0.85rem;color:rgba(253,250,243,0.8);
+}
+.contact-item svg{width:16px;height:16px;stroke:var(--gold-light);fill:none;stroke-width:1.5;flex-shrink:0}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);padding:2.5rem 5vw;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(253,250,243,0.06);
+}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--cream)}
+.footer-logo span{color:var(--gold)}
+.footer-tagline{font-size:0.68rem;color:rgba(253,250,243,0.3);letter-spacing:0.06em;margin-top:0.2rem}
+.footer-right{text-align:right}
+.footer-right p{font-size:0.68rem;color:rgba(253,250,243,0.3);letter-spacing:0.05em;margin-bottom:0.2rem}
+.footer-right a{font-size:0.72rem;color:var(--gold);text-decoration:none}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal.up{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-28px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal-left.up{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(28px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal-right.up{opacity:1;transform:translateX(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  nav{padding:1rem 1.5rem}
+  .nav-links{display:none}
+  .hero-content{padding:8rem 1.5rem 4rem;max-width:100%}
+  .hero-card-wrap{display:none}
+  .hero-proof{gap:2rem}
+  .problem-grid,.doctor-inner,.how-header,.usecases-header,.validation-inner,.cta-section{grid-template-columns:1fr}
+  .problem,.how,.doctor-section,.usecases,.validation{padding:5rem 1.5rem}
+  .steps-grid{grid-template-columns:1fr}
+  .stats-inner{grid-template-columns:1fr 1fr}
+  .stat-item{border-right:none;border-bottom:1px solid rgba(253,250,243,0.08)}
+  .use-grid{grid-template-columns:1fr}
+  .cta-left{padding:5rem 1.5rem}
+  .cta-right{min-height:300px}
+  .doctor-img-stack{height:380px;margin-bottom:3rem}
+  footer{flex-direction:column;gap:1rem;padding:2rem 1.5rem;text-align:center}
+  .footer-right{text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">Clin<span>IQ</span></div>
+  <div class="nav-links">
+    <a href="#problem">The Problem</a>
+    <a href="#how">How It Works</a>
+    <a href="#difference">Why ClinIQ</a>
+    <a href="#usecases">Use Cases</a>
+    <button class="nav-demo" onclick="window.open('https://calendar.app.google/2TtHvFFMNxUM37wQ8','_blank')">Request Demo</button>
+  </div>
+</nav>
+
+<!-- HERO — DARK -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-img"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Clinical History Intelligence Platform</div>
+    <h1 class="hero-h1">Every patient's history.<br/><em>Complete. Verified.</em><br/>In minutes.</h1>
+    <p class="hero-p">ClinIQ transforms thousands of pages of unstructured Indian medical records — PDFs, blurry scans, handwritten notes — into structured, citation-level clinical intelligence. Built for doctors who cannot afford to miss anything.</p>
+    <div class="hero-actions">
+      <button class="btn-gold" onclick="window.open('https://calendar.app.google/2TtHvFFMNxUM37wQ8','_blank')">Book a 20-Min Demo</button>
+      <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+    </div>
+    <div class="hero-proof">
+      <div class="proof-item">
+        <div class="proof-num">&lt;15m</div>
+        <div class="proof-label">vs 3–4 hours manually</div>
+      </div>
+      <div class="proof-item">
+        <div class="proof-num">100%</div>
+        <div class="proof-label">Facts cited to source</div>
+      </div>
+      <div class="proof-item">
+        <div class="proof-num">0</div>
+        <div class="proof-label">Silent hallucinations</div>
+      </div>
+    </div>
+  </div>
+  <!-- Floating cards -->
+  <div class="hero-card-wrap">
+    <div class="hcard">
+      <div class="hcard-badge">ClinIQ Summary — Live Output</div>
+      <h4>Prior Chemotherapy — 6 cycles FOLFOX</h4>
+      <p>Grade 2 neuropathy documented. Dose reduction at cycle 4 due to neutropenia. Last administered June 2022.</p>
+      <span class="hcard-cite">Cited: Apollo Delhi Discharge, p.14</span>
+    </div>
+    <div class="hcard">
+      <div class="hcard-badge">Critical Alert — Flagged</div>
+      <h4>Oxaliplatin Hypersensitivity</h4>
+      <p>Anaphylactic reaction documented Sept 2021. Do not re-administer under any protocol.</p>
+      <span class="hcard-cite">Cited: Fortis Emergency Report, p.3</span>
+    </div>
+    <div class="hcard">
+      <div class="hcard-badge">Documents Processed</div>
+      <h4>1,400 pages · 6 hospitals · 10 years</h4>
+      <p>Handwritten notes, blurry scans, Hindi-English mixed — all structured and verified.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE — GOLD -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <div class="marquee-word">Citation-Level Accuracy</div>
+    <div class="marquee-word">On-Premise Deployment</div>
+    <div class="marquee-word">Built for Indian Records</div>
+    <div class="marquee-word">Validated at RGCIRC</div>
+    <div class="marquee-word">Zero Hallucinations</div>
+    <div class="marquee-word">Handwritten Notes</div>
+    <div class="marquee-word">Multi-Hospital History</div>
+    <div class="marquee-word">Zero Data Exposure</div>
+    <div class="marquee-word">Citation-Level Accuracy</div>
+    <div class="marquee-word">On-Premise Deployment</div>
+    <div class="marquee-word">Built for Indian Records</div>
+    <div class="marquee-word">Validated at RGCIRC</div>
+    <div class="marquee-word">Zero Hallucinations</div>
+    <div class="marquee-word">Handwritten Notes</div>
+    <div class="marquee-word">Multi-Hospital History</div>
+    <div class="marquee-word">Zero Data Exposure</div>
+  </div>
+</div>
+
+<!-- PROBLEM — LIGHT -->
+<section class="problem" id="problem">
+  <div class="problem-grid">
+    <div class="problem-img-wrap reveal-left">
+      <img class="problem-img"
+        src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&q=80&fit=crop"
+        alt="Doctor reviewing medical records"/>
+      <div class="problem-img-caption">
+        <p>"I spent 2 hours reading old records before I could start the consultation."</p>
+        <small>Senior Oncologist, Tertiary Care Hospital, India</small>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <div class="section-tag">The Problem</div>
+      <h2 class="section-h2">A doctor. 20 minutes.<br/><em>1,400 pages.</em></h2>
+      <p class="section-p">Indian patients carry their medical history across hospitals, cities, and decades — in a stack of PDFs, blurry scans, and handwritten notes that no doctor has time to fully read.</p>
+      <div class="problem-quotes-grid">
+        <div class="pq">
+          <p>"The patient had reports from 4 hospitals. Half were barely readable."</p>
+          <span>HOD Medical Oncology</span>
+        </div>
+        <div class="pq">
+          <p>"We missed a prior drug reaction buried in a handwritten note from 2019."</p>
+          <span>Resident, Cancer Institute</span>
+        </div>
+        <div class="pq">
+          <p>"Complex referral cases are the ones most likely to have dangerous gaps."</p>
+          <span>MD & CEO, Multi-Speciality Hospital</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS — DARK -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="how-header">
+      <div class="reveal">
+        <div class="section-tag">How It Works</div>
+        <h2 class="section-h2">From document<br/>chaos to<br/>clinical clarity</h2>
+      </div>
+      <p class="how-intro reveal" style="transition-delay:0.15s">Every document is processed page by page through a medical-grade vision AI. What it cannot read, it flags. What it does read, it cites. Every single time.</p>
+    </div>
+    <div class="steps-grid reveal">
+      <div class="step-item">
+        <div class="step-num-wrap">
+          <div class="step-num">01</div>
+          <div class="step-icon-line"></div>
+        </div>
+        <h3>Ingest Everything</h3>
+        <p>Upload PDFs, scanned documents, handwritten notes, lab reports, discharge summaries — from any number of hospitals and any number of years.</p>
+        <span class="step-tag">Any format accepted</span>
+      </div>
+      <div class="step-item">
+        <div class="step-num-wrap">
+          <div class="step-num">02</div>
+          <div class="step-icon-line"></div>
+        </div>
+        <h3>Medical-Grade Processing</h3>
+        <p>Page-by-page vision AI reads typed text, handwriting, tables, and mixed Hindi-English content. Unreadable content is explicitly flagged — never guessed.</p>
+        <span class="step-tag">Built for Indian records</span>
+      </div>
+      <div class="step-item">
+        <div class="step-num-wrap">
+          <div class="step-num">03</div>
+          <div class="step-icon-line"></div>
+        </div>
+        <h3>Structure & Store</h3>
+        <p>All extracted data is stored in a patient-specific intelligent database on your own infrastructure. No data leaves your servers. Ever.</p>
+        <span class="step-tag">On-premise only</span>
+      </div>
+      <div class="step-item">
+        <div class="step-num-wrap">
+          <div class="step-num">04</div>
+          <div class="step-icon-line"></div>
+        </div>
+        <h3>Deliver Intelligence</h3>
+        <p>A clean, structured clinical summary — every fact cited to its exact source document and page number. Delivered as a doctor summary, Excel dataset, or JSON.</p>
+        <span class="step-tag">Citation-level accuracy</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CLINIIQ — LIGHT -->
+<section class="doctor-section" id="difference">
+  <div class="doctor-inner">
+    <div class="doctor-img-stack reveal-left">
+      <img class="doc-img-main"
+        src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?w=800&q=80&fit=crop"
+        alt="Doctor with patient records"/>
+      <img class="doc-img-secondary"
+        src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?w=600&q=80&fit=crop"
+        alt="Medical data analysis"/>
+      <div class="doc-img-badge">
+        <div class="b-num">14min</div>
+        <div class="b-label">vs 4 hours</div>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <div class="section-tag">Why ClinIQ</div>
+      <h2 class="section-h2">Built different.<br/><em>For Indian reality.</em></h2>
+      <p class="section-p">Every global competitor is built on clean, typed US EHR records. ClinIQ was built and validated on the actual chaos of Indian clinical documentation.</p>
+      <div class="diff-items">
+        <div class="diff-row">
+          <div class="diff-dot">
+            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <h4>Citation-Level Accuracy</h4>
+            <p>Every fact links to its exact source document and page. Clinically defensible, not just useful.</p>
+          </div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-dot">
+            <svg viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <div>
+            <h4>On-Premise Deployment</h4>
+            <p>Patient data never leaves your infrastructure. The only architecture Indian hospitals can trust.</p>
+          </div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-dot">
+            <svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+          </div>
+          <div>
+            <h4>Handles What Others Cannot</h4>
+            <p>Blurry scans, handwritten notes, mixed Hindi-English, non-standard formats. All of it, accurately.</p>
+          </div>
+        </div>
+        <div class="diff-row">
+          <div class="diff-dot">
+            <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <h4>Never Silently Hallucinates</h4>
+            <p>What ClinIQ cannot read, it flags explicitly. What it does read, it cites. No grey area.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS — DARK -->
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <div class="stat-big">&lt;15m</div>
+      <div class="stat-desc">Patient history review</div>
+      <div class="stat-sub">vs 3–4 hours manually</div>
+    </div>
+    <div class="stat-item reveal" style="transition-delay:0.1s">
+      <div class="stat-big">100%</div>
+      <div class="stat-desc">Facts cited to source</div>
+      <div class="stat-sub">Document + page number</div>
+    </div>
+    <div class="stat-item reveal" style="transition-delay:0.2s">
+      <div class="stat-big">1,400+</div>
+      <div class="stat-desc">Pages processed per patient</div>
+      <div class="stat-sub">Across multiple hospitals</div>
+    </div>
+    <div class="stat-item reveal" style="transition-delay:0.3s">
+      <div class="stat-big">0</div>
+      <div class="stat-desc">Silent hallucinations</div>
+      <div class="stat-sub">Unreadable content flagged</div>
+    </div>
+  </div>
+</div>
+
+<!-- USE CASES — LIGHT -->
+<section class="usecases" id="usecases">
+  <div class="usecases-inner">
+    <div class="usecases-header">
+      <div class="reveal">
+        <div class="section-tag">Use Cases</div>
+        <h2 class="section-h2">One platform.<br/>Multiple applications.</h2>
+      </div>
+      <p class="section-p reveal" style="transition-delay:0.1s">From a single doctor preparing for a complex consultation, to a hospital group building an AI-ready data infrastructure — ClinIQ scales to the need.</p>
+    </div>
+    <div class="use-grid">
+      <div class="use-card reveal">
+        <img class="use-card-img"
+          src="https://images.unsplash.com/photo-1666214280557-f1b5022eb634?w=600&q=80&fit=crop"
+          alt="Doctor consultation"/>
+        <div class="use-card-body">
+          <div class="use-card-tag">Doctors</div>
+          <h3>Pre-Consultation Intelligence</h3>
+          <p>Complete, structured patient history before every consultation — however complex the records.</p>
+        </div>
+      </div>
+      <div class="use-card reveal" style="transition-delay:0.1s">
+        <img class="use-card-img"
+          src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=80&fit=crop"
+          alt="Data infrastructure"/>
+        <div class="use-card-body">
+          <div class="use-card-tag">Hospital Groups</div>
+          <h3>Clinical Data Lake</h3>
+          <p>Structure years of records into a centralised, query-ready dataset across your network.</p>
+        </div>
+      </div>
+      <div class="use-card reveal" style="transition-delay:0.2s">
+        <img class="use-card-img"
+          src="https://images.unsplash.com/photo-1587620962725-abab19836100?w=600&q=80&fit=crop"
+          alt="Research"/>
+        <div class="use-card-body">
+          <div class="use-card-tag">Researchers</div>
+          <h3>Research-Grade Datasets</h3>
+          <p>Structured, cited clinical data from real patient records — publishable-quality intelligence.</p>
+        </div>
+      </div>
+      <div class="use-card reveal" style="transition-delay:0.3s">
+        <img class="use-card-img"
+          src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=600&q=80&fit=crop"
+          alt="Analytics"/>
+        <div class="use-card-body">
+          <div class="use-card-tag">Oncology</div>
+          <h3>Cancer Case Intelligence</h3>
+          <p>Validated on real oncology records at RGCIRC — handles the most complex cancer histories.</p>
+        </div>
+      </div>
+      <div class="use-card reveal" style="transition-delay:0.4s">
+        <img class="use-card-img"
+          src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80&fit=crop"
+          alt="Excel output"/>
+        <div class="use-card-body">
+          <div class="use-card-tag">Operations</div>
+          <h3>Structured Excel Output</h3>
+          <p>Field-mapped Excel datasets in your exact required format — from any unstructured PDF input.</p>
+        </div>
+      </div>
+      <div class="use-card reveal" style="transition-delay:0.5s">
+        <img class="use-card-img"
+          src="https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=600&q=80&fit=crop"
+          alt="Audit ready"/>
+        <div class="use-card-body">
+          <div class="use-card-tag">Compliance</div>
+          <h3>Audit & Accreditation Ready</h3>
+          <p>Every data point traceable, verified, and attributed — dramatically reducing audit prep time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALIDATION — DARK -->
+<section class="validation" id="validation">
+  <div class="validation-inner">
+    <div class="reveal-left">
+      <div class="section-tag">Validated By</div>
+      <h2 class="section-h2">Trusted where<br/>it matters most.</h2>
+      <p class="validation-p">ClinIQ is not validated on synthetic data or US EHR records. It is validated on the real, complex, messy oncology patient records at India's most respected cancer hospital — and it works.</p>
+      <p class="validation-p" style="margin-top:1rem">Built in full compliance with the Digital Personal Data Protection Act 2023. On-premise architecture ensures patient data never leaves your infrastructure under any circumstances.</p>
+    </div>
+    <div class="rgcirc-card reveal-right">
+      <div class="rgcirc-logo-text">RGCIRC</div>
+      <div class="rgcirc-sub">Rajiv Gandhi Cancer Institute & Research Centre · Asia</div>
+      <div class="rgcirc-quote">
+        "A junior doctor who previously spent 3–4 hours reconstructing a complex oncology patient's history can now do it in under 15 minutes — with every fact verified and cited."
+      </div>
+      <div class="rgcirc-badge">Live Pilot — 100 Oncology Cases</div>
+      <div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:0.6rem">
+        <div class="rgcirc-badge">DPDPA 2023 Compliant</div>
+        <div class="rgcirc-badge">On-Premise · Zero Data Exposure</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA — SPLIT -->
+<section class="cta-section" id="cta">
+  <div class="cta-left">
+    <div class="cta-left-inner reveal">
+      <div class="section-tag">Get Started</div>
+      <h2 class="cta-h2">See it work on a<br/><em>real patient file.</em></h2>
+      <p class="cta-p">20 minutes. No slides. No pitch deck. Just ClinIQ processing a real, complex Indian oncology record — so you can judge the output for yourself.</p>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <button class="btn-gold" onclick="window.open('https://calendar.app.google/2TtHvFFMNxUM37wQ8','_blank')">Book a 20-Minute Demo</button>
+        <button class="btn-ghost" onclick="window.open('mailto:support@theinfiniti.ai?subject=ClinIQ One-Pager Request','_blank')">Request Product One-Pager</button>
+      </div>
+    </div>
+  </div>
+  <div class="cta-right">
+    <img class="cta-right-img"
+      src="https://images.unsplash.com/photo-1504813184591-01572f98c85f?w=900&q=80&fit=crop"
+      alt="Hospital"/>
+    <div class="cta-right-overlay"></div>
+    <div class="cta-right-content reveal">
+      <div class="contact-items">
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <a href="mailto:support@theinfiniti.ai" style="color:inherit;text-decoration:none">support@theinfiniti.ai</a>
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          New Delhi, India
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          DPDPA 2023 Compliant · On-Premise
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Clin<span>IQ</span></div>
+    <div class="footer-tagline">Clinical History Intelligence · Powered by VFuturX</div>
+  </div>
+  <div class="footer-right">
+    <p>© 2026 VFuturX Risk Assurance Advisors Pvt. Ltd.</p>
+    <a href="mailto:support@theinfiniti.ai">support@theinfiniti.ai</a>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const allReveal = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('up'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+allReveal.forEach(r => obs.observe(r));
+
+// Nav scroll
+const navEl = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  navEl.classList.toggle('scrolled', window.scrollY > 60);
+});
+</script>
+</body>
+</html>
